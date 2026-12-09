@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mizan operational accountability event v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "product": {
+      "enum": [
+        "voice",
+        "ai_hub",
+        "api_gate"
+      ]
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "interaction_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "category": {
+      "enum": [
+        "interaction",
+        "request",
+        "booking",
+        "contact_record",
+        "support_record",
+        "invoice",
+        "message_reply",
+        "company_task",
+        "api_execution"
+      ]
+    },
+    "state": {
+      "enum": [
+        "received",
+        "recorded",
+        "planned",
+        "executing",
+        "verified",
+        "delivered",
+        "pending_approval",
+        "waiting",
+        "failed",
+        "cancelled",
+        "requires_follow_up"
+      ]
+    },
+    "outcome_code": {
+      "enum": [
+        "received",
+        "persisted",
+        "planned",
+        "execution_started",
+        "provider_confirmed",
+        "provider_accepted",
+        "delivery_confirmed",
+        "approval_required",
+        "waiting",
+        "execution_failed",
+        "cancelled",
+        "reconciliation_required",
+        "unavailable"
+      ]
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "delivery_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "next_action": {
+      "enum": [
+        "review",
+        "approve",
+        "reconcile",
+        "retry_after_review",
+        "follow_up",
+        "none"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "tenant_id",
+    "product",
+    "operation_id",
+    "interaction_id",
+    "occurred_at",
+    "category",
+    "state",
+    "outcome_code"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "verified",
+              "delivered"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "evidence_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "delivered"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "delivery_ref"
+        ],
+        "properties": {
+          "outcome_code": {
+            "const": "delivery_confirmed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "provider_confirmed",
+              "provider_accepted"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
