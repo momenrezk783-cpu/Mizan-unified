@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mizan operational accountability event v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Canonical commercial tenant ID; must match authenticated server-side mapping. Local product slug is not a canonical ID."
+    },
+    "product": {
+      "enum": [
+        "voice",
+        "ai_hub"
+      ]
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "interaction_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "category": {
+      "enum": [
+        "interaction",
+        "request",
+        "booking",
+        "contact_record",
+        "support_record",
+        "invoice",
+        "message_reply",
+        "company_task",
+        "api_execution"
+      ]
+    },
+    "state": {
+      "enum": [
+        "received",
+        "recorded",
+        "planned",
+        "executing",
+        "verified",
+        "delivered",
+        "pending_approval",
+        "waiting",
+        "failed",
+        "cancelled",
+        "requires_follow_up"
+      ]
+    },
+    "outcome_code": {
+      "enum": [
+        "received",
+        "persisted",
+        "planned",
+        "execution_started",
+        "provider_confirmed",
+        "provider_accepted",
+        "delivery_confirmed",
+        "approval_required",
+        "waiting",
+        "execution_failed",
+        "cancelled",
+        "reconciliation_required",
+        "unavailable"
+      ]
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "delivery_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "next_action": {
+      "enum": [
+        "review",
+        "approve",
+        "reconcile",
+        "retry_after_review",
+        "follow_up",
+        "none"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "tenant_id",
+    "product",
+    "operation_id",
+    "interaction_id",
+    "occurred_at",
+    "category",
+    "state",
+    "outcome_code"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "received"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "received"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "recorded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "persisted"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "planned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "planned"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "executing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "execution_started"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "provider_confirmed",
+              "provider_accepted"
+            ]
+          }
+        },
+        "required": [
+          "evidence_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "delivered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "delivery_confirmed"
+            ]
+          }
+        },
+        "required": [
+          "evidence_ref",
+          "delivery_ref"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "pending_approval"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "approval_required"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "waiting"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "waiting"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "execution_failed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "cancelled"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "requires_follow_up"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome_code": {
+            "enum": [
+              "reconciliation_required",
+              "unavailable"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": {
+            "enum": [
+              "interaction",
+              "message_reply"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "interaction_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "received",
+              "recorded",
+              "planned",
+              "executing",
+              "verified",
+              "pending_approval",
+              "waiting",
+              "failed",
+              "cancelled",
+              "requires_follow_up"
+            ]
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "delivery_ref"
+          ]
+        }
+      }
+    }
+  ]
+}
