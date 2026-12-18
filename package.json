@@ -1,0 +1,12 @@
+{
+  "name": "mizan-unified-contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/validate.mjs && node --test contracts/shared-capability-v1.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}
